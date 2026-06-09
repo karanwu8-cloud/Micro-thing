@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acoura | Interactive Business Plan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Chosen Palette: Slate (professional/titanium), Stone (walnut wood warmth), and Emerald (profitability). Light theme base. -->
+<!-- Application Structure Plan: The SPA is structured as a dynamic, navigable "Pitch Deck" dashboard. Given the source is a business plan for a Dragons' Den style presentation, a linear but explorable dashboard format allows investors/users to digest discrete business functions (Executive, Economics, Market, Financials) without being overwhelmed. Navigation is handled via a persistent sidebar for quick jumping, and data is presented using interactive charts and toggles to emphasize the business's scalability and risk mitigation (e.g., Tariff sensitivity). -->
+<!-- Visualization & Content Choices: Fixed & Marginal Costs -> Goal: Inform composition -> Chart.js Doughnut -> Hover tooltips -> Shows lean OEM model cleanly without SVGs. Financial Projections -> Goal: Show Change/Growth -> Chart.js Bar Chart -> Tooltips/Legend -> Highlights rapid revenue vs profit scaling. Tariff Sensitivity -> Goal: Compare/Interact -> HTML Checkbox Toggle + JS DOM updates -> Instantly proves financial resilience under stress. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<style>
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 0; }
+.chart-container { position: relative; width: 100%; max-width: 650px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+.nav-btn.active { background-color: #e2e8f0; border-left: 4px solid #0f172a; font-weight: 600; }
+.content-section { display: none; animation: fadeIn 0.4s ease-in-out; }
+.content-section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.toggle-checkbox:checked { right: 0; border-color: #10b981; }
+.toggle-checkbox:checked + .toggle-label { background-color: #10b981; }
+.card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+</style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-800">
+
+<aside class="w-64 bg-stone-50 border-r border-stone-200 flex flex-col h-full shadow-sm z-10 shrink-0">
+    <div class="p-6 border-b border-stone-200">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 uppercase">Acoura</h1>
+        <p class="text-xs font-semibold text-stone-500 mt-1">BUSINESS PLAN & PITCH</p>
+    </div>
+    <nav class="flex-1 overflow-y-auto py-4">
+        <button onclick="nav('exec')" id="nav-exec" class="nav-btn active w-full text-left px-6 py-3 text-sm text-slate-600 hover:bg-stone-100 transition-colors">
+            <span class="mr-2">&#128188;</span> Executive Summary
+        </button>
+        <button onclick="nav('econ')" id="nav-econ" class="nav-btn w-full text-left px-6 py-3 text-sm text-slate-600 hover:bg-stone-100 transition-colors">
+            <span class="mr-2">&#9878;</span> Marginal Analysis
+        </button>
+        <button onclick="nav('market')" id="nav-market" class="nav-btn w-full text-left px-6 py-3 text-sm text-slate-600 hover:bg-stone-100 transition-colors">
+            <span class="mr-2">&#127758;</span> Market Strategy
+        </button>
+        <button onclick="nav('finance')" id="nav-finance" class="nav-btn w-full text-left px-6 py-3 text-sm text-slate-600 hover:bg-stone-100 transition-colors">
+            <span class="mr-2">&#128200;</span> Financial Projections
+        </button>
+    </nav>
+    <div class="p-4 bg-stone-100 border-t border-stone-200 text-xs text-stone-500">
+        Budget Cap: 3,000,000 NTD<br>
+        Exchange: $1 USD = 31.5 NTD
+    </div>
+</aside>
+
+<main class="flex-1 overflow-y-auto bg-slate-50 relative p-8 md:p-12 lg:p-16">
+    
+    <section id="sec-exec" class="content-section active max-w-5xl mx-auto">
+        <div class="mb-10">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Executive Summary</h2>
+            <p class="text-lg text-slate-600">The foundational vision, core technology, and leadership team driving Acoura.</p>
+        </div>
+        
+        <p class="mb-8 text-slate-700 leading-relaxed bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            This section introduces the core thesis of the Acoura business plan. As an interactive pitch tool, it sets the stage for the quantitative data that follows. Here, users can understand the fundamental problem being solved—inefficient garment care—and the structural composition of the team seeking the 3M NTD investment.
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-200 card-hover">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 border-b border-stone-100 pb-2">The Concept</h3>
+                <p class="text-slate-600 leading-relaxed mb-4">
+                    Acoura designs a high-tech wardrobe appliance that smooths wrinkles instantly. Replacing bulky, loud 7,000 NTD inflatable nylon bags and dangerous heat plates, Acoura is built into an elegant dark walnut and titanium clothes hanger.
+                </p>
+                <p class="text-slate-600 leading-relaxed">
+                    Using a proprietary, silent <strong class="text-slate-800">dual 40kHz piezoelectric ultrasonic transducer array</strong>, it micro-vibrates fabric to relax rigid hydrogen bonds, allowing gravity to pull garments perfectly straight without friction or scorch risks.
+                </p>
+            </div>
+            <div class="bg-slate-900 p-8 rounded-2xl shadow-md text-white card-hover relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 text-9xl opacity-5">&#9881;</div>
+                <h3 class="text-xl font-bold mb-6 border-b border-slate-700 pb-2">Equity & Leadership</h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <span class="text-amber-500 mr-3 text-lg">&#9733;</span>
+                        <div>
+                            <strong class="block text-slate-100">Karan (CEO) - 51%</strong>
+                            <span class="text-sm text-slate-400">Lead Product Designer, Acoustic Eng, Structural Viability</span>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-stone-400 mr-3 text-lg">&#128176;</span>
+                        <div>
+                            <strong class="block text-slate-100">Sebastian (CFO) - 30%</strong>
+                            <span class="text-sm text-slate-400">Financial Strategy, Regional Cost Curves, Pricing, Cash Flow</span>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-stone-400 mr-3 text-lg">&#128203;</span>
+                        <div>
+                            <strong class="block text-slate-100">Hong (Organizer) - 5%</strong>
+                            <span class="text-sm text-slate-400">Operational Compliance, Timeline Management</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-econ" class="content-section max-w-5xl mx-auto">
+        <div class="mb-10">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Marginal Analysis & Economics</h2>
+            <p class="text-lg text-slate-600">Dissecting the asset-light OEM manufacturing model under our 3,000,000 NTD cap.</p>
+        </div>
+
+        <p class="mb-8 text-slate-700 leading-relaxed bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            This interactive section breaks down the financial anatomy of a single Acoura unit and the company's fixed overhead. By hovering over the interactive doughnut charts, investors can explore exactly how the lean, outsourced Malaysian supply chain isolates risk and maximizes the 66.7% gross margin without heavy machinery investments.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
+                <h3 class="text-center font-bold text-slate-800 mb-2">Annual Fixed Costs (TFC)</h3>
+                <p class="text-center text-sm text-slate-500 mb-4">Total: $48,000 USD (Non-Labor)</p>
+                <div class="chart-container">
+                    <canvas id="fixedCostChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
+                <h3 class="text-center font-bold text-slate-800 mb-2">Marginal Cost (MC) per Unit</h3>
+                <p class="text-center text-sm text-slate-500 mb-4">Total: $75.00 USD / 2,362.50 NTD</p>
+                <div class="chart-container">
+                    <canvas id="marginalCostChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-stone-800 rounded-2xl p-8 text-center text-white shadow-md">
+            <h3 class="text-xl font-bold mb-6 text-stone-100">Unit Economics & Labor Allocation</h3>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-12">
+                <div class="text-center">
+                    <div class="text-sm text-stone-400 uppercase tracking-wide">Retail Price (MR)</div>
+                    <div class="text-3xl font-light text-white">$225<span class="text-lg text-stone-500">.00</span></div>
+                </div>
+                <div class="hidden md:block text-stone-500 text-3xl">-</div>
+                <div class="text-center">
+                    <div class="text-sm text-stone-400 uppercase tracking-wide">Marginal Cost (MC)</div>
+                    <div class="text-3xl font-light text-white">$75<span class="text-lg text-stone-500">.00</span></div>
+                </div>
+                <div class="hidden md:block text-stone-500 text-3xl">=</div>
+                <div class="text-center bg-stone-700/50 py-3 px-6 rounded-xl border border-stone-600">
+                    <div class="text-sm text-emerald-400 uppercase tracking-wide font-bold">Contribution Margin</div>
+                    <div class="text-3xl font-bold text-white">$150<span class="text-lg text-stone-300">.00</span> <span class="text-sm text-emerald-400 ml-1">(66.7%)</span></div>
+                </div>
+            </div>
+            
+            <div class="mt-8 pt-6 border-t border-stone-700 text-left">
+                <h4 class="font-semibold text-stone-200 mb-3 text-center">Salaried Fixed Labor Force ($36,000 / yr)</h4>
+                <div class="flex flex-col md:flex-row gap-4 justify-center">
+                    <div class="bg-stone-900/50 p-4 rounded-lg flex-1 border border-stone-700">
+                        <strong class="block text-sm text-stone-300">1x Regional QA Manager (Taiwan)</strong>
+                        <span class="text-xs text-stone-500">$24,000/yr. Manages OEM & customs.</span>
+                    </div>
+                    <div class="bg-stone-900/50 p-4 rounded-lg flex-1 border border-stone-700">
+                        <strong class="block text-sm text-stone-300">1x Production Engineer (Malaysia)</strong>
+                        <span class="text-xs text-stone-500">$12,000/yr. Calibrates CNC & transducers.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-market" class="content-section max-w-5xl mx-auto">
+        <div class="mb-10">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Market Strategy & Competition</h2>
+            <p class="text-lg text-slate-600">Disrupting the 7,000 NTD baseline through value-based pricing.</p>
+        </div>
+
+        <p class="mb-8 text-slate-700 leading-relaxed bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            This section explores the competitive positioning of Acoura. Users can review the direct comparative matrix illustrating why a consumer would shift from legacy inflatables to acoustic tech. It outlines the strategic rationale behind matching the competitor's 7,000 NTD price point to exploit inelastic demand amongst high-income urban demographics.
+        </p>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
+            <div class="bg-slate-100 px-6 py-4 border-b border-slate-200">
+                <h3 class="font-bold text-slate-800">Market Friction Matrix</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-slate-600 uppercase">
+                        <tr>
+                            <th class="px-6 py-4 font-semibold">Dimension</th>
+                            <th class="px-6 py-4 font-semibold text-red-800 bg-red-50/50">Legacy Inflatables (~$218 / 7k NTD)</th>
+                            <th class="px-6 py-4 font-semibold text-emerald-800 bg-emerald-50/50">Acoura Hanger ($225 / ~7k NTD)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4 font-medium text-slate-900">Form Factor</td>
+                            <td class="px-6 py-4 text-slate-600 bg-red-50/20">Bulky, nylon bags; requires floor footprint.</td>
+                            <td class="px-6 py-4 text-slate-600 bg-emerald-50/20">Ultra-slim profile; native wardrobe hanger.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4 font-medium text-slate-900">Acoustic Profile</td>
+                            <td class="px-6 py-4 text-slate-600 bg-red-50/20">Loud, disruptive blower motors.</td>
+                            <td class="px-6 py-4 text-slate-600 bg-emerald-50/20">Silent, 40kHz dual-transducer engines.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4 font-medium text-slate-900">Material</td>
+                            <td class="px-6 py-4 text-slate-600 bg-red-50/20">Cheap plastics, synthetic fabrics.</td>
+                            <td class="px-6 py-4 text-slate-600 bg-emerald-50/20">Sustainable walnut & bead-blasted titanium.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4 font-medium text-slate-900">UX</td>
+                            <td class="px-6 py-4 text-slate-600 bg-red-50/20">Painful, multi-step assembly required.</td>
+                            <td class="px-6 py-4 text-slate-600 bg-emerald-50/20">Instant, frictionless hang-and-go.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-stone-50 p-6 rounded-xl border border-stone-200">
+                <h4 class="font-bold text-slate-800 mb-3 flex items-center"><span class="mr-2 text-xl">&#128200;</span> Demand Mechanics</h4>
+                <p class="text-sm text-slate-600 mb-3"><strong>Inelastic Demand:</strong> By blending high-end design with acoustic tech, Acoura lowers price sensitivity in the affluent segment.</p>
+                <p class="text-sm text-slate-600 mb-3"><strong>High MRS:</strong> Consumers readily substitute laundry time/dry-cleaning costs for our frictionless solution.</p>
+                <p class="text-sm text-slate-600"><strong>Volume Target:</strong> 44,445 units required to secure the ultimate $10,000,125 gross revenue milestone.</p>
+            </div>
+            
+            <div class="bg-stone-50 p-6 rounded-xl border border-stone-200">
+                <h4 class="font-bold text-slate-800 mb-3 flex items-center"><span class="mr-2 text-xl">&#128681;</span> Policy & Logistics flow</h4>
+                <p class="text-sm text-slate-600 mb-3"><strong>Single OEM Flow:</strong> [Malaysia Partner] &rarr; [Global B2C]. Eliminates complex multi-facility cross-border tariffs.</p>
+                <p class="text-sm text-slate-600"><strong>WEEE & RoHS Compliance:</strong> Use of recyclable titanium and certified walnut ensures compliance with global environmental hardware directives, avoiding border rejections.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-finance" class="content-section max-w-5xl mx-auto">
+        <div class="mb-10">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Financial Projections</h2>
+            <p class="text-lg text-slate-600">3-Year scale, capital allocation, and dynamic risk sensitivity.</p>
+        </div>
+
+        <p class="mb-8 text-slate-700 leading-relaxed bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            This section serves as the core financial defense for the Dragons' Den pitch. It interactivey plots the 3-year exponential growth trajectory of revenue versus profit. Critically, it includes an interactive "Tariff Sensitivity" toggle. By activating the 20% retaliatory tariff scenario, users can dynamically watch how the break-even point and unit economics shift, proving the model's resilience under geopolitical stress.
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="lg:col-span-1 bg-slate-900 p-6 rounded-2xl text-white shadow-md">
+                <h3 class="font-bold text-slate-100 mb-4 border-b border-slate-700 pb-2">3M NTD Cap Allocation</h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300">Y1 Fixed Setup ($48k)</span>
+                            <span class="font-bold">50.4%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-2"><div class="bg-blue-400 h-2 rounded-full" style="width: 50.4%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300">Y1 Fixed Labor ($36k)</span>
+                            <span class="font-bold">37.8%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-2"><div class="bg-amber-400 h-2 rounded-full" style="width: 37.8%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300">Cash Reserve ($11k)</span>
+                            <span class="font-bold">11.8%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-2"><div class="bg-emerald-400 h-2 rounded-full" style="width: 11.8%"></div></div>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-700">
+                    <p class="text-xs text-slate-400">Total Capital TFC: $84,000 USD</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-stone-200 flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4 border-b border-stone-100 pb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800">Dynamic Break-Even Analysis</h3>
+                        <p class="text-sm text-slate-500">How tariffs impact volume requirements.</p>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-xs font-semibold mr-2 text-slate-600">20% Material Tariff</span>
+                        <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                            <input type="checkbox" name="toggle" id="tariffToggle" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 transition-transform duration-200 ease-in-out border-slate-300"/>
+                            <label for="tariffToggle" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 cursor-pointer transition-colors duration-200 ease-in-out"></label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-stone-50 p-4 rounded-xl border border-stone-100">
+                        <div class="text-xs text-stone-500 uppercase tracking-wider mb-1">New Marginal Cost</div>
+                        <div class="text-2xl font-bold text-slate-800" id="dyn-mc">$75.00</div>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded-xl border border-stone-100">
+                        <div class="text-xs text-stone-500 uppercase tracking-wider mb-1">Contribution Margin</div>
+                        <div class="text-2xl font-bold text-slate-800" id="dyn-cm">$150.00</div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 bg-emerald-50 border border-emerald-100 p-4 rounded-xl text-center">
+                    <div class="text-sm text-emerald-800 mb-1">Units to Break-Even on $84k TFC:</div>
+                    <div class="text-4xl font-extrabold text-emerald-600" id="dyn-be">560 <span class="text-lg font-medium">Units</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
+            <h3 class="font-bold text-slate-800 text-center mb-4">3-Year Projection (Normal Conditions)</h3>
+            <div class="chart-container">
+                <canvas id="financeChart"></canvas>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-4 text-center border-t border-stone-100 pt-4">
+                <div><span class="block text-xs text-slate-400">Y1 Units</span><strong class="text-sm text-slate-700">1,200</strong></div>
+                <div><span class="block text-xs text-slate-400">Y2 Units</span><strong class="text-sm text-slate-700">12,000</strong></div>
+                <div><span class="block text-xs text-slate-400">Y3 Units</span><strong class="text-sm text-slate-700">44,445</strong></div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+const data = {
+    fixedCosts: {
+        labels: ['Tooling & Molds', 'Engineering & Tuning', 'Regulatory/Safety', 'IP & Patents', 'Software/ERP', 'Brand Launch'],
+        values: [15000, 12000, 5000, 4000, 2000, 10000]
+    },
+    marginalCosts: {
+        labels: ['Outer Shell', 'Transducers', 'Circuit/Battery', 'Packaging', 'Assembly Fee'],
+        values: [25, 18, 15, 5, 12]
+    },
+    projections: {
+        labels: ['Year 1 (Local)', 'Year 2 (Regional)', 'Year 3 (Global)'],
+        revenue: [270000, 2700000, 10000125],
+        profit: [96000, 1680000, 6516750]
+    }
+};
+
+let chartInstances = {};
+
+function initCharts() {
+    Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    Chart.defaults.color = '#64748b';
+
+    const ctxFixed = document.getElementById('fixedCostChart').getContext('2d');
+    chartInstances.fixed = new Chart(ctxFixed, {
+        type: 'doughnut',
+        data: {
+            labels: data.fixedCosts.labels,
+            datasets: [{
+                data: data.fixedCosts.values,
+                backgroundColor: ['#475569', '#64748b', '#94a3b8', '#cbd5e1', '#e2e8f0', '#0f172a'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } },
+                tooltip: { callbacks: { label: (c) => ` $${c.raw.toLocaleString()}` } }
+            },
+            cutout: '65%'
+        }
+    });
+
+    const ctxMarginal = document.getElementById('marginalCostChart').getContext('2d');
+    chartInstances.marginal = new Chart(ctxMarginal, {
+        type: 'doughnut',
+        data: {
+            labels: data.marginalCosts.labels,
+            datasets: [{
+                data: data.marginalCosts.values,
+                backgroundColor: ['#78716c', '#a8a29e', '#d6d3d1', '#f5f5f4', '#44403c'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } },
+                tooltip: { callbacks: { label: (c) => ` $${c.raw.toFixed(2)}` } }
+            },
+            cutout: '65%'
+        }
+    });
+
+    const ctxFinance = document.getElementById('financeChart').getContext('2d');
+    chartInstances.finance = new Chart(ctxFinance, {
+        type: 'bar',
+        data: {
+            labels: data.projections.labels,
+            datasets: [
+                {
+                    label: 'Gross Revenue (USD)',
+                    data: data.projections.revenue,
+                    backgroundColor: '#cbd5e1',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Net Profit (USD)',
+                    data: data.projections.profit,
+                    backgroundColor: '#10b981',
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                tooltip: { callbacks: { label: (c) => ` $${c.raw.toLocaleString()}` } }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: (v) => '$' + (v/1000000) + 'M' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+}
+
+function nav(sectionId) {
+    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    
+    document.getElementById(`sec-${sectionId}`).classList.add('active');
+    document.getElementById(`nav-${sectionId}`).classList.add('active');
+}
+
+document.getElementById('tariffToggle').addEventListener('change', function(e) {
+    const isTariff = e.target.checked;
+    const basePrice = 225.00;
+    const tfc = 84000;
+    
+    let mc = isTariff ? 90.00 : 75.00;
+    let cm = basePrice - mc;
+    let be = Math.ceil(tfc / cm);
+    
+    document.getElementById('dyn-mc').innerText = `$${mc.toFixed(2)}`;
+    document.getElementById('dyn-cm').innerText = `$${cm.toFixed(2)}`;
+    document.getElementById('dyn-be').innerHTML = `${be} <span class="text-lg font-medium">Units</span>`;
+    
+    const beElem = document.getElementById('dyn-be').parentElement;
+    if(isTariff) {
+        beElem.classList.replace('bg-emerald-50', 'bg-amber-50');
+        beElem.classList.replace('border-emerald-100', 'border-amber-200');
+        beElem.querySelector('.text-emerald-800').classList.replace('text-emerald-800', 'text-amber-800');
+        document.getElementById('dyn-be').classList.replace('text-emerald-600', 'text-amber-600');
+    } else {
+        beElem.classList.replace('bg-amber-50', 'bg-emerald-50');
+        beElem.classList.replace('border-amber-200', 'border-emerald-100');
+        beElem.querySelector('.text-amber-800').classList.replace('text-amber-800', 'text-emerald-800');
+        document.getElementById('dyn-be').classList.replace('text-amber-600', 'text-emerald-600');
+    }
+});
+
+window.onload = initCharts;
+</script>
+</body>
+</html>
